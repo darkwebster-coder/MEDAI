@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedAI Connect - AI Healthcare Platform | Google Hackathon 2026</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-stethoscope"></i>
+                <div>
+                    <h1>MedAI Connect</h1>
+                    <p class="tagline">AI-Powered Healthcare with File Upload & Database</p>
+                </div>
+            </div>
+            <div class="hackathon-badge">
+                <span class="google-badge">Google Lakecity Hackathon 2026</span>
+                <span class="theme-badge">AI for Healthcare</span>
+                <span class="tech-badge">File Upload + Firebase</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Sidebar -->
+            <div class="sidebar">
+                <!-- Doctor Selection -->
+                <h2 class="section-title"><i class="fas fa-user-md"></i> Select AI Doctor</h2>
+                <div class="doctor-list">
+                    <div class="doctor-card active" data-specialty="general">
+                        <div class="doctor-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <div class="doctor-info">
+                            <h3>Dr. AI General</h3>
+                            <p>General Physician</p>
+                            <span class="availability">24/7 Available</span>
+                        </div>
+                    </div>
+
+                    <div class="doctor-card" data-specialty="cardiology">
+                        <div class="doctor-icon cardiology">
+                            <i class="fas fa-heart"></i>
+                        </div>
+                        <div class="doctor-info">
+                            <h3>Dr. AI Cardio</h3>
+                            <p>Cardiologist</p>
+                            <span class="availability">Heart Specialist</span>
+                        </div>
+                    </div>
+
+                    <div class="doctor-card" data-specialty="neurology">
+                        <div class="doctor-icon neurology">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="doctor-info">
+                            <h3>Dr. AI Neuro</h3>
+                            <p>Neurologist</p>
+                            <span class="availability">Brain & Nerves</span>
+                        </div>
+                    </div>
+
+                    <div class="doctor-card" data-specialty="ortho">
+                        <div class="doctor-icon ortho">
+                            <i class="fas fa-bone"></i>
+                        </div>
+                        <div class="doctor-info">
+                            <h3>Dr. AI Ortho</h3>
+                            <p>Orthopedic</p>
+                            <span class="availability">Bones & Joints</span>
+                        </div>
+                    </div>
+
+                    <div class="doctor-card" data-specialty="dermatology">
+                        <div class="doctor-icon dermatology">
+                            <i class="fas fa-allergies"></i>
+                        </div>
+                        <div class="doctor-info">
+                            <h3>Dr. AI Derma</h3>
+                            <p>Dermatologist</p>
+                            <span class="availability">Skin Specialist</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient Details -->
+                <div class="patient-form">
+                    <h2 class="section-title"><i class="fas fa-user-injured"></i> Patient Details</h2>
+                    <div class="form-group">
+                        <input type="text" id="patientName" placeholder="Full Name" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <input type="number" id="patientAge" placeholder="Age" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <select id="patientGender" class="form-input">
+                            <option value="">Select Gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <button class="save-patient-btn" id="savePatientBtn">
+                        <i class="fas fa-save"></i> Save to Database
+                    </button>
+                </div>
+
+                <!-- File Upload Section -->
+                <div class="file-upload-section">
+                    <h2 class="section-title"><i class="fas fa-file-upload"></i> Upload Medical Files</h2>
+                    
+                    <!-- Upload Area -->
+                    <div class="upload-container">
+                        <div class="upload-box" id="uploadBox">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Drop files here</h3>
+                            <p>or click to browse</p>
+                            <p class="file-types">Supports: PDF, JPG, PNG, TXT, DICOM</p>
+                            <input type="file" id="medicalFileInput" multiple accept=".pdf,.jpg,.jpeg,.png,.txt,.dcm" style="display: none;">
+                        </div>
+                        
+                        <!-- File Type Buttons -->
+                        <div class="file-category-buttons">
+                            <button class="category-btn active" data-category="prescription">
+                                <i class="fas fa-prescription-bottle-alt"></i> Prescription
+                            </button>
+                            <button class="category-btn" data-category="mri">
+                                <i class="fas fa-brain"></i> MRI Scan
+                            </button>
+                            <button class="category-btn" data-category="xray">
+                                <i class="fas fa-x-ray"></i> X-Ray
+                            </button>
+                            <button class="category-btn" data-category="report">
+                                <i class="fas fa-file-medical"></i> Lab Report
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Upload Progress -->
+                    <div class="upload-progress-container" id="uploadProgress" style="display: none;">
+                        <div class="progress-header">
+                            <span>Uploading...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="file-name" id="uploadFileName"></div>
+                    </div>
+
+                    <!-- Uploaded Files List -->
+                    <div class="uploaded-files-container">
+                        <h3><i class="fas fa-folder-open"></i> Uploaded Files</h3>
+                        <div class="files-list" id="filesList">
+                            <div class="empty-state">
+                                <i class="fas fa-file-medical"></i>
+                                <p>No files uploaded yet</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Database Status -->
+                <div class="database-status-card">
+                    <div class="status-header">
+                        <i class="fas fa-database"></i>
+                        <h4>Firebase Database</h4>
+                    </div>
+                    <div class="status-items">
+                        <div class="status-item">
+                            <span class="status-label">Connection:</span>
+                            <span class="status-value connected" id="dbConnection">Connected</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Files Stored:</span>
+                            <span class="status-value" id="storedFilesCount">0</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="status-label">Patient Records:</span>
+                            <span class="status-value" id="patientRecords">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Chat -->
+            <div class="chat-container">
+                <!-- Chat Header -->
+                <div class="chat-header">
+                    <div class="current-doctor">
+                        <div class="active-doctor-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <div>
+                            <h3>Consulting: <span id="currentDoctorName">Dr. AI General</span></h3>
+                            <p class="specialty-text" id="currentSpecialty">General Physician</p>
+                        </div>
+                    </div>
+                    <div class="tech-badges">
+                        <span class="badge gemini-badge">
+                            <i class="fab fa-google"></i> Gemini AI
+                        </span>
+                        <span class="badge firebase-badge">
+                            <i class="fas fa-fire"></i> Firebase
+                        </span>
+                        <span class="badge upload-badge">
+                            <i class="fas fa-upload"></i> File Upload
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Chat Messages -->
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot">
+                        <div class="avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <p><strong>Welcome to MedAI Connect!</strong><br>
+                            Now with <strong>File Upload</strong> and <strong>Firebase Database</strong>.<br>
+                            Upload medical files (prescriptions, MRI, X-Rays) and I'll analyze them with Gemini AI.</p>
+                            <span class="timestamp">Just now</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="chat-input-container">
+                    <div class="input-wrapper">
+                        <input type="text" id="userInput" placeholder="Describe symptoms or ask about uploaded files..." class="chat-input">
+                        <button id="sendButton" class="send-button">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="quick-buttons">
+                        <button class="quick-action-btn" onclick="analyzeUploadedFiles()">
+                            <i class="fas fa-search"></i> Analyze Files
+                        </button>
+                        <button class="quick-action-btn" onclick="viewPatientHistory()">
+                            <i class="fas fa-history"></i> View History
+                        </button>
+                        <button class="quick-action-btn" onclick="clearChat()">
+                            <i class="fas fa-trash"></i> Clear Chat
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Analysis Panel -->
+                <div class="analysis-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-chart-line"></i> AI Analysis Dashboard</h3>
+                        <div class="panel-actions">
+                            <button class="panel-btn" onclick="exportAnalysis()">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <div class="analysis-content" id="analysisResults">
+                        <div class="welcome-analysis">
+                            <div class="welcome-icon">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                            <h4>Ready for Analysis</h4>
+                            <p>Upload medical files or describe symptoms to get AI-powered analysis.</p>
+                            <div class="feature-list">
+                                <div class="feature">
+                                    <i class="fas fa-file-upload"></i>
+                                    <span>File Upload</span>
+                                </div>
+                                <div class="feature">
+                                    <i class="fas fa-database"></i>
+                                    <span>Database Storage</span>
+                                </div>
+                                <div class="feature">
+                                    <i class="fab fa-google"></i>
+                                    <span>Gemini AI</span>
+                                </div>
+                                <div class="feature">
+                                    <i class="fas fa-prescription"></i>
+                                    <span>Medical Analysis</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>Google Lakecity Hackathon 2026</h4>
+                    <p>Theme: AI for Healthcare</p>
+                    <p>Submission: MedAI Connect with File Upload</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Technologies Used</h4>
+                    <div class="tech-tags">
+                        <span class="tech-tag">Gemini API</span>
+                        <span class="tech-tag">Firebase</span>
+                        <span class="tech-tag">File Upload</span>
+                        <span class="tech-tag">JavaScript</span>
+                        <span class="tech-tag">HTML/CSS</span>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h4>Features</h4>
+                    <ul class="feature-list">
+                        <li>✓ Medical File Upload</li>
+                        <li>✓ Firebase Database</li>
+                        <li>✓ Gemini AI Analysis</li>
+                        <li>✓ Multi-Specialty Doctors</li>
+                        <li>✓ Patient Records</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 MedAI Connect | Google Hackathon Submission | AI for Healthcare</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Toast -->
+    <div id="statusToast" class="status-toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
